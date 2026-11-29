@@ -1767,89 +1767,185 @@
         });
       }
 
-      let aiNodes = [];
-let aiPointer = { x: -999, y: -999, pulse: 0 };
+  let aiMesh = [];
+let flowParticles = [];
+let ptr = { x: -999, y: -999, active: false, burst: 0 };
+
 window.addEventListener("pointermove", (e) => {
-  aiPointer.x = e.clientX;
-  aiPointer.y = e.clientY;
-}, { passive: true });
-window.addEventListener("pointerdown", (e) => {
-  aiPointer.x = e.clientX;
-  aiPointer.y = e.clientY;
-  aiPointer.pulse = 1;
+  ptr.x = e.clientX;
+  ptr.y = e.clientY;
+  ptr.active = true;
 }, { passive: true });
 
-function drawAINeuralWave() {
-  if (!aiNodes.length || Math.abs((aiNodes._w || 0) - w) > 60) {
-    aiNodes = [];
-    aiNodes._w = w;
+window.addEventListener("pointerdown", (e) => {
+  ptr.x = e.clientX;
+  ptr.y = e.clientY;
+  ptr.active = true;
+  ptr.burst = 1;
+}, { passive: true });
+
+function ensureAIState() {
+  if (!aiMesh.length || Math.abs((aiMesh._w || 0) - w) > 50 || Math.abs((aiMesh._h || 0) - h) > 50) {
+    aiMesh = [];
+    aiMesh._w = w;
+    aiMesh._h = h;
     const cols = Math.max(7, Math.floor(w / 105));
     const rows = Math.max(5, Math.floor(h / 105));
     for (let r = 0; r <= rows; r++) {
       for (let c = 0; c <= cols; c++) {
         const bx = (w / cols) * c;
         const by = (h / rows) * r;
-        aiNodes.push({ bx, by, x: bx, y: by, phase: (r + c) * 0.48 });
+        aiMesh.push({ bx, by, x: bx, y: by, phase: r * 0.55 + c * 0.35 });
       }
     }
   }
-      aiPointer.pulse *= 0.93;
-    for (let i = 0; i < aiNodes.length; i++) {
-      const n = aiNodes[i];
-      const dx = aiPointer.x - n.bx;
-      const dy = aiPointer.y - n.by;
-      const dist = Math.hypot(dx, dy) || 1;
-      const ripple = Math.sin(dist * 0.045 - t * 0.14) * (aiPointer.pulse * 18);
-      let tx = n.bx + Math.sin(t * 0.03 + n.phase) * 6 + (dx / dist) * ripple * 0.35;
-      let ty = n.by + Math.cos(t * 0.025 + n.phase) * 6 + (dy / dist) * ripple * 0.35;
-      if (dist < 175) {
-        const f = (1 - dist / 175) * (16 + aiPointer.pulse * 22);
-        tx += (dx / dist) * f;
-        ty += (dy / dist) * f;
-      }
-      n.x += (tx - n.x) * 0.15;
-      n.y += (ty - n.y) * 0.15;
+  if (!flowParticles.length || Math.abs((flowParticles._w || 0) - w) > 60) {
+    flowParticles = [];
+    flowParticles._w = w;
+    const count = Math.min(90, Math.max(36, Math.floor((w * h) / 18000)));
+    for (let i = 0; i < count; i++) {
+      flowParticles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        spd: 0.7 + Math.random() * 1.4
+      });
     }
-    for (let i = 0; i < aiNodes.length; i++) {
-      const a = aiNodes[i];
+  }
+}
+
+function drawNeuralMesh() {
+  ensureAIState();
+  ptr.burst *= 0.92;
+  for (let i = 0; i < aiMesh.length; i++) {
+    const n = aiMesh[i];
+    const angle = Math.sin(t * 0.02 + n.phase) * Math.PI;
+    let tx = n.bx + Math.cos(angle) * 9;
+    let ty = n.by + Math.sin(angle) * 9;
+    const dx = ptr.x - n.x;
+    const dy = ptr.y - n.y;
+    const d = Math.hypot(dx, dy) || 1;
+    if (d < 185) {
+      const pull = (1 - d / 185) * (22 + ptr.burst * 28);
+      tx += (dx / d) * pull;
+      ty += (dy / d) * pull;
+    }
+    n.x += (tx - n.x) * 0.14;
+    n.y += (ty - n.y) * 0.14;
+  }
+  for (let i = 0; i < aiMesh.length; i++) {
+    const a = aiMesh[i];
+    ctx.beginPath();
+    ctx.arc(a.x, a.y, 2.3, 0, Math.PI * 2);
+    ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+    ctx.fill();
+    for (let j = i + 1; j < aiMesh.length; j++) {
+      const b = aiMesh[j];
+      const dist = Math.hypot(a.x - b.x, a.y - b.y);
+      if (dist < 125) {
+        ctx.beginPath();
+        ctx.moveTo(a.x, a.y);
+        ctx.lineTo(b.x, b.y);
+        ctx.strokeStyle = `rgba(129, 140, 248, ${(1 - dist / 125) * 0.36})`;
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+    }
+  }
+}
+
+function drawVectorFlow() {
+  ensureAIState();
+  ptr.burst *= 0.93;
+  for (let i = 0; i < flowParticles.length; i++) {
+    const p = flowParticles[i];
+    const field = Math.cos(p.x * 0.006 + t * 0.02) + Math.sin(p.y * 0.006 - t * 0.018);
+    let vx = Math.cos(field) * p.spd * 1.4;
+    let vy = Math.sin(field) * p.spd * 1.4;
+    const dx = p.x - ptr.x;
+    const dy = p.y - ptr.y;
+    const dist = Math.hypot(dx, dy) || 1;
+    if (dist < 170) {
+      const swirl = (1 - dist / 170) * (2.6 + ptr.burst * 3.5);
+      vx += (-dy / dist) * swirl;
+      vy += (dx / dist) * swirl;
+    }
+    const nx = p.x + vx;
+    const ny = p.y + vy;
+    ctx.beginPath();
+    ctx.moveTo(p.x, p.y);
+    ctx.lineTo(nx, ny);
+    ctx.strokeStyle = "rgba(217, 119, 6, 0.72)";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    p.x = (nx + w) % w;
+    p.y = (ny + h) % h;
+  }
+}
+
+function drawTensorGrid() {
+  ensureAIState();
+  ptr.burst *= 0.92;
+  const step = 48;
+  for (let x = 24; x < w; x += step) {
+    for (let y = 24; y < h; y += step) {
+      const dx = ptr.x - x;
+      const dy = ptr.y - y;
+      const d = Math.hypot(dx, dy) || 1;
+      const influence = d < 180 ? (1 - d / 180) : 0;
+      const theta = Math.atan2(dy, dx) * influence + Math.sin(x * 0.01 + y * 0.01 + t * 0.03) * (1 - influence);
+      const len = 8 + influence * (9 + ptr.burst * 8);
       ctx.beginPath();
-      ctx.arc(a.x, a.y, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
-      ctx.fill();
-      for (let j = i + 1; j < aiNodes.length; j++) {
-        const b = aiNodes[j];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 120) {
-          ctx.beginPath();
-          ctx.moveTo(a.x, a.y);
-          ctx.lineTo(b.x, b.y);
-          ctx.strokeStyle = `rgba(217, 119, 6, ${(1 - d / 120) * 0.38})`;
-          ctx.lineWidth = 1.1;
-          ctx.stroke();
-        }
-      }
+      ctx.moveTo(x - Math.cos(theta) * len * 0.5, y - Math.sin(theta) * len * 0.5);
+      ctx.lineTo(x + Math.cos(theta) * len * 0.5, y + Math.sin(theta) * len * 0.5);
+      ctx.strokeStyle = influence > 0.1 ? "rgba(56, 189, 248, 0.85)" : "rgba(100, 116, 139, 0.35)";
+      ctx.lineWidth = influence > 0.1 ? 1.8 : 1.1;
+      ctx.stroke();
     }
-      }
-      
-      function loop() {
-        t += 1;
-        ctx.clearRect(0, 0, w, h);
-        const mode = window.__motionMode;
-            if (mode === "ai-neural") {
-      drawAINeuralWave();
-    } else if (mode === "gold-cyan") {
-      drawDotMatrix("rgba(217, 119, 6, 0.88)", "rgba(2, 132, 199, 0.85)");
-    } else if (mode === "ai-matrix") {
-      drawDotMatrix("rgba(56, 189, 248, 0.86)", "rgba(168, 85, 247, 0.84)");
-    } else if (mode === "orbital") {
-      drawOrbital();
-            }
-        
-        requestAnimationFrame(loop);
-      }
-      loop();
-    })();
-  </script>
+  }
+}
+
+function loop() {
+  t += 1;
+  ctx.clearRect(0, 0, w, h);
+  const mode = window.__motionMode || "neural-mesh";
+  if (mode === "neural-mesh") {
+    drawNeuralMesh();
+  } else if (mode === "vector-flow") {
+    drawVectorFlow();
+  } else if (mode === "tensor-grid") {
+    drawTensorGrid();
+  } else {
+    drawNeuralMesh();
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+})();
+    <script>
+(() => {
+  const modeMap = {
+    "red / green dots": "neural-mesh",
+    "golden / cyan dots": "vector-flow",
+    "emerald / gold dots": "tensor-grid",
+    "orbital lattice": "neural-mesh",
+    "signal waves": "vector-flow",
+    "calm": "tensor-grid",
+    "neural mesh": "neural-mesh",
+    "vector flow": "vector-flow",
+    "tensor grid": "tensor-grid"
+  };
+
+  document.addEventListener("click", (e) => {
+    const btn = e.target.closest("button, [role='button'], .chip");
+    if (!btn) return;
+    const raw = (btn.dataset.motion || btn.textContent || "").trim().toLowerCase();
+    if (modeMap[raw]) {
+      window.__motionMode = modeMap[raw];
+    }
+  });
+})();
+</script>
+  
 </body>
 </html>
     
