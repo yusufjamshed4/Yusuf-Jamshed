@@ -1793,44 +1793,44 @@ function drawAINeuralWave() {
       }
     }
   }
-  aiPointer.pulse *= 0.93;
-  for (let i = 0; i < aiNodes.length; i++) {
-    const n = aiNodes[i];
-    let tx = n.bx + Math.sin(t * 0.03 + n.phase) * 6;
-    let ty = n.by + Math.cos(t * 0.025 + n.phase) * 6;
-    const dx = aiPointer.x - n.x;
-    const dy = aiPointer.y - n.y;
-    const dist = Math.hypot(dx, dy) || 1;
-    if (dist < 175) {
-      const f = (1 - dist / 175) * (18 + aiPointer.pulse * 24);
-      tx += (dx / dist) * f;
-      ty += (dy / dist) * f;
+      aiPointer.pulse *= 0.93;
+    for (let i = 0; i < aiNodes.length; i++) {
+      const n = aiNodes[i];
+      const dx = aiPointer.x - n.bx;
+      const dy = aiPointer.y - n.by;
+      const dist = Math.hypot(dx, dy) || 1;
+      const ripple = Math.sin(dist * 0.045 - t * 0.14) * (aiPointer.pulse * 18);
+      let tx = n.bx + Math.sin(t * 0.03 + n.phase) * 6 + (dx / dist) * ripple * 0.35;
+      let ty = n.by + Math.cos(t * 0.025 + n.phase) * 6 + (dy / dist) * ripple * 0.35;
+      if (dist < 175) {
+        const f = (1 - dist / 175) * (16 + aiPointer.pulse * 22);
+        tx += (dx / dist) * f;
+        ty += (dy / dist) * f;
+      }
+      n.x += (tx - n.x) * 0.15;
+      n.y += (ty - n.y) * 0.15;
     }
-    n.x += (tx - n.x) * 0.14;
-    n.y += (ty - n.y) * 0.14;
-  }
-  for (let i = 0; i < aiNodes.length; i++) {
-    const a = aiNodes[i];
-    ctx.beginPath();
-    ctx.arc(a.x, a.y, 2.2, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(234, 179, 8, 0.85)";
-    ctx.fill();
-    for (let j = i + 1; j < aiNodes.length; j++) {
-      const b = aiNodes[j];
-      const d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (d < 120) {
-        ctx.beginPath();
-        ctx.moveTo(a.x, a.y);
-        ctx.lineTo(b.x, b.y);
-        ctx.strokeStyle = `rgba(56, 189, 248, ${(1 - d / 120) * 0.4})`;
-        ctx.lineWidth = 1.1;
-        ctx.stroke();
+    for (let i = 0; i < aiNodes.length; i++) {
+      const a = aiNodes[i];
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, 2.2, 0, Math.PI * 2);
+      ctx.fillStyle = "rgba(56, 189, 248, 0.85)";
+      ctx.fill();
+      for (let j = i + 1; j < aiNodes.length; j++) {
+        const b = aiNodes[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 120) {
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.strokeStyle = `rgba(217, 119, 6, ${(1 - d / 120) * 0.38})`;
+          ctx.lineWidth = 1.1;
+          ctx.stroke();
+        }
       }
     }
-  }
-}
+      }
       
-
       function loop() {
         t += 1;
         ctx.clearRect(0, 0, w, h);
