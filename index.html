@@ -1941,25 +1941,42 @@ loop();
     "red / green dots": "neural-mesh",
     "golden / cyan dots": "vector-flow",
     "emerald / gold dots": "tensor-grid",
-    "orbital lattice": "neural-mesh",
+    "orbital lattice": "orbital",
     "signal waves": "vector-flow",
     "calm": "tensor-grid",
     "neural mesh": "neural-mesh",
     "vector flow": "vector-flow",
-    "tensor grid": "tensor-grid"
+    "tensor grid": "tensor-grid",
+    "ai signal": "gold-cyan"
   };
+
+  const labelMap = {
+    "neural-mesh": "Neural Mesh",
+    "vector-flow": "Vector Flow",
+    "tensor-grid": "Tensor Grid",
+    "orbital": "Orbital Lattice",
+    "gold-cyan": "AI Signal"
+  };
+
+  function syncLabel(mode) {
+    const el = document.getElementById("activeModeLabel");
+    if (el) el.textContent = labelMap[mode] || mode;
+  }
 
   document.addEventListener("click", (e) => {
     const btn = e.target.closest("button, [role='button'], .chip");
     if (!btn) return;
-    const raw = (btn.dataset.motion || btn.textContent || "").trim().toLowerCase();
-    if (modeMap[raw]) {
-      window.__motionMode = modeMap[raw];
+    const raw = (btn.dataset.motion || btn.dataset.mode || btn.textContent || "").trim().toLowerCase();
+    const mapped = modeMap[raw];
+    if (mapped) {
+      window.__motionMode = mapped;
+      syncLabel(mapped);
     }
   });
+
+  syncLabel(window.__motionMode || "neural-mesh");
 })();
 </script>
-  
-</body>
+ </body>
 </html>
     
