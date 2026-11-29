@@ -1206,27 +1206,42 @@
     document.getElementById("yr").textContent = new Date().getFullYear();
 
     // Font Switcher
-    document.querySelectorAll("#fontBar .chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#fontBar .chip").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        document.body.classList.remove("theme-architect", "theme-mono", "theme-editorial");
-        document.body.classList.add(btn.dataset.font);
-        toast("Font: " + btn.textContent.trim());
-      });
-    });
+document.querySelectorAll("#fontBar .chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#fontBar .chip").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    document.body.classList.remove("theme-architect", "theme-mono", "theme-editorial");
+    const fontTheme = btn.dataset.font;
+    if (fontTheme) document.body.classList.add(fontTheme);
+    toast("Font: " + btn.textContent.trim());
+  });
+});
 
-    // Action Mode Switcher
-    document.querySelectorAll("#motionBar .chip").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll("#motionBar .chip").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        window.__motionMode = btn.dataset.mode;
-        const labelText = btn.textContent.trim();
-        document.getElementById("activeModeLabel").textContent = labelText;
-        toast("Mode: " + labelText);
-      });
-    });
+// Action Mode Switcher
+const motionLabels = {
+  "neural-mesh": "Neural Mesh",
+  "vector-flow": "Vector Flow",
+  "tensor-grid": "Tensor Grid",
+  "orbital": "Orbital Lattice",
+  "gold-cyan": "AI Signal"
+};
+
+document.querySelectorAll("#motionBar .chip").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("#motionBar .chip").forEach((b) => b.classList.remove("active"));
+    btn.classList.add("active");
+    const modeVal = btn.dataset.mode || "neural-mesh";
+    window.__motionMode = modeVal;
+    const labelText = motionLabels[modeVal] || btn.textContent.trim();
+    const labelEl = document.getElementById("activeModeLabel");
+    if (labelEl) labelEl.textContent = labelText;
+    toast("Mode: " + labelText);
+  });
+});
+
+window.__motionMode =
+  document.querySelector("#motionBar .chip.active")?.dataset.mode || "neural-mesh";
+    
 
     // Toolkit Token Highlight
     document.querySelectorAll("#toolkitCloud .skill-token").forEach((tok) => {
