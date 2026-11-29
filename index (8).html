@@ -1,0 +1,2149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yusuf Jamshed — AI, Web &amp; Product Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400..600;1,6..72,400..500&amp;family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #eef0f4;
+      --surface: #ffffff;
+      --ink: #0f1320;
+      --muted: #5d6576;
+      --faded: #99a1b2;
+      --rule: rgba(15, 19, 32, 0.1);
+      --red: #e03a3e;
+      --green: #1ea672;
+      --cyan: #0891b2;
+      --gold: #d97706;
+      --pill-bg: #e2e5ec;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-display: 'Space Grotesk', sans-serif;
+      --font-serif: 'Newsreader', Georgia, serif;
+      --font-active: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    body.dark-mode {
+      --bg: #0a0c12;
+      --surface: #121621;
+      --ink: #f4f6fa;
+      --muted: #98a2b3;
+      --faded: #4a5366;
+      --rule: rgba(255, 255, 255, 0.11);
+      --pill-bg: #1c2232;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-active);
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-active);
+      line-height: 1.5;
+      overflow-x: hidden;
+      transition: background 0.35s ease, color 0.35s ease;
+    }
+
+    /* Scroll Reveal Motion */
+    .reveal {
+      opacity: 0;
+      transform: translateY(24px);
+      transition: opacity 0.7s var(--ease), transform 0.7s var(--ease);
+    }
+
+    .reveal.in {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Full-Page Subtle Halftone Dot Grid */
+    #pageDotsCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Opening Curtain */
+    .curtain {
+      position: fixed;
+      inset: 0;
+      z-index: 400;
+      background: #0f1320;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      transition: transform 0.65s var(--ease), opacity 0.65s var(--ease), visibility 0.65s;
+    }
+
+    .curtain.gone {
+      transform: translateY(-100%);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .curtain-logo {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+      background: #ffffff;
+      color: #0f1320;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 1.75rem;
+      display: grid;
+      place-items: center;
+    }
+
+    .curtain-track {
+      width: 164px;
+      height: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .curtain-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #e03a3e, #1ea672, #0891b2);
+      animation: loadBar 0.75s var(--ease) forwards;
+    }
+
+    @keyframes loadBar {
+      to { width: 100%; }
+    }
+
+    .wrap {
+      position: relative;
+      z-index: 1;
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 0 28px;
+    }
+
+    /* Floating Top Pill Header (Video: Y logo + Name | Work, Story, Skills, Proof, Desk | Search, Palette, Theme, Let's talk) */
+    .header-outer {
+      position: sticky;
+      top: 14px;
+      z-index: 90;
+      padding: 0 20px;
+      margin-bottom: 14px;
+    }
+
+    header.pill-header {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: rgba(255, 255, 255, 0.88);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 7px 10px 7px 14px;
+      box-shadow: 0 8px 24px rgba(15, 19, 32, 0.05);
+    }
+
+    body.dark-mode header.pill-header {
+      background: rgba(18, 22, 33, 0.88);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.94rem;
+      white-space: nowrap;
+    }
+
+    .brand-mark {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: #0f1320;
+      color: #ffffff;
+      font-family: var(--font-display);
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: grid;
+      place-items: center;
+    }
+
+    body.dark-mode .brand-mark {
+      background: #ffffff;
+      color: #0f1320;
+    }
+
+    nav.mid-nav {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: var(--pill-bg);
+      padding: 3px 5px;
+      border-radius: 999px;
+    }
+
+    nav.mid-nav a {
+      text-decoration: none;
+      color: var(--muted);
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+
+    nav.mid-nav a:hover,
+    nav.mid-nav a.active {
+      color: var(--ink);
+      background: var(--surface);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.06);
+    }
+
+    .hdr-right {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .circle-btn {
+      width: 33px;
+      height: 33px;
+      border-radius: 50%;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      font-size: 0.86rem;
+      transition: transform 0.2s ease;
+    }
+
+    .circle-btn:hover {
+      transform: scale(1.06);
+    }
+
+    .palette-ring {
+      background: conic-gradient(from 0deg, #e03a3e, #f59e0b, #1ea672, #0891b2, #6366f1, #e03a3e);
+      color: #ffffff;
+      border: none;
+      font-weight: 800;
+    }
+
+    .btn-dark-cta {
+      border: none;
+      background: #0f1320;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 8px 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    body.dark-mode .btn-dark-cta {
+      background: #ffffff;
+      color: #0f1320;
+    }
+
+    /* Hero (Matches Video 00:00 - 00:05) */
+    .hero {
+      padding: 12px 0 36px;
+    }
+
+    .hero-top-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      font-size: 0.83rem;
+      color: var(--muted);
+    }
+
+    .avail-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 500;
+    }
+
+    .red-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--red);
+      animation: pulseDot 2s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.65; }
+    }
+
+    .short-version-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .short-version-pill strong {
+      color: var(--ink);
+    }
+
+    .hero-name {
+      font-family: var(--font-display);
+      font-size: clamp(3.9rem, 11.8vw, 9.4rem);
+      font-weight: 700;
+      line-height: 0.9;
+      letter-spacing: -0.045em;
+      color: var(--ink);
+      margin-bottom: 22px;
+    }
+
+    /* Interactive Noise Matrix Strip (Video: Noise 100% -> 23% as you scroll) */
+    .matrix-strip-wrap {
+      margin-bottom: 20px;
+    }
+
+    #matrixCanvas {
+      width: 100%;
+      height: 82px;
+      display: block;
+      border-radius: 10px;
+    }
+
+    .matrix-bar {
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      gap: 14px;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-top: 5px;
+    }
+
+    .matrix-opt {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      font-weight: 600;
+      user-select: none;
+    }
+
+    .matrix-opt strong {
+      color: var(--ink);
+    }
+
+    .hero-3col {
+      display: grid;
+      grid-template-columns: 0.9fr 1.55fr 0.7fr;
+      gap: 26px;
+      align-items: start;
+      padding-top: 12px;
+    }
+
+    .hero-role-title {
+      font-family: var(--font-display);
+      font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+    }
+
+    .hero-bio-serif {
+      font-family: var(--font-serif);
+      font-size: clamp(1.1rem, 1.65vw, 1.3rem);
+      line-height: 1.55;
+      color: var(--ink);
+    }
+
+    .hero-bio-serif a {
+      color: var(--ink);
+      text-decoration: underline;
+      text-decoration-color: var(--red);
+      text-underline-offset: 3px;
+    }
+
+    .scroll-remove-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      justify-self: end;
+      white-space: nowrap;
+      padding-top: 8px;
+    }
+
+    .scroll-remove-hint .dash {
+      width: 22px;
+      height: 1px;
+      background: var(--red);
+    }
+
+    /* Editorial Interlude ("Most of the internet is noise..." - Video 00:06 - 00:12) */
+    .signal-interlude {
+      padding: 76px 0 64px;
+      text-align: center;
+      border-top: 1px solid var(--rule);
+    }
+
+    .giant-statement {
+      font-family: var(--font-display);
+      font-size: clamp(2.8rem, 7.6vw, 6.2rem);
+      font-weight: 700;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      max-width: 920px;
+      margin: 0 auto 24px;
+    }
+
+    .signal-lines {
+      font-family: var(--font-serif);
+      font-size: clamp(1.12rem, 1.8vw, 1.35rem);
+      color: var(--muted);
+      max-width: 540px;
+      margin: 0 auto 22px;
+    }
+
+    .signal-punchline {
+      font-family: var(--font-serif);
+      font-size: clamp(1.3rem, 2.2vw, 1.65rem);
+      color: var(--ink);
+      font-weight: 500;
+      margin-bottom: 10px;
+    }
+
+    .signal-sub {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.15rem;
+      color: var(--muted);
+    }
+
+    /* Numbered Sections */
+    .sec {
+      padding: 62px 0;
+      border-top: 1px solid var(--rule);
+    }
+
+    .sec-kicker {
+      font-family: monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 6px;
+    }
+
+    .sec-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.1rem, 4.4vw, 3.35rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.035em;
+      margin-bottom: 10px;
+    }
+
+    .sec-sub {
+      font-family: var(--font-serif);
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 620px;
+      margin-bottom: 24px;
+    }
+
+    /* 01. Horizontal Project Carousel (Video 00:14 - 00:32) */
+    .track-window {
+      overflow: hidden;
+      padding: 6px 0 14px;
+    }
+
+    .track-row {
+      display: flex;
+      gap: 20px;
+      transition: transform 0.55s var(--ease);
+    }
+
+    .proj-card {
+      flex: 0 0 calc(53% - 10px);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 22px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 12px 30px rgba(15, 19, 32, 0.06);
+      transition: transform 0.35s var(--ease), box-shadow 0.35s ease;
+    }
+
+    .proj-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 22px 44px rgba(15, 19, 32, 0.12);
+    }
+
+    .proj-banner {
+      height: 220px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .banner-dark {
+      background: linear-gradient(135deg, #1b2236 0%, #0d111d 100%);
+    }
+
+    .banner-forest {
+      background: linear-gradient(135deg, #274c43 0%, #142924 100%);
+    }
+
+    .banner-teal {
+      background: linear-gradient(135deg, #134e4a 0%, #0b192c 100%);
+    }
+
+    .banner-amber {
+      background: linear-gradient(135deg, #422f14 0%, #17120a 100%);
+    }
+
+    .banner-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      z-index: 2;
+    }
+
+    .banner-tag {
+      background: rgba(255, 255, 255, 0.13);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .banner-badge {
+      background: #e03a3e;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 4px 11px;
+      border-radius: 999px;
+    }
+
+    .banner-mid {
+      margin: auto 0;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .banner-foot {
+      z-index: 2;
+    }
+
+    .banner-foot h3 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 3px;
+    }
+
+    .banner-foot .banner-stack {
+      font-family: monospace;
+      font-size: 0.75rem;
+      color: #7dd3fc;
+    }
+
+    .proj-body {
+      padding: 18px 22px 20px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--surface);
+    }
+
+    .proj-body p {
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.52;
+      margin-bottom: 10px;
+    }
+
+    .proj-pill-meta {
+      display: inline-block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      padding: 4px 10px;
+      border-radius: 7px;
+    }
+
+    .open-circle-btn {
+      flex-shrink: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 1rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: all 0.2s ease;
+    }
+
+    .open-circle-btn:hover {
+      background: #0f1320;
+      color: #ffffff;
+    }
+
+    body.dark-mode .open-circle-btn:hover {
+      background: #ffffff;
+      color: #0f1320;
+    }
+
+    .carousel-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 14px;
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter-chip {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 15px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .filter-chip.active {
+      background: #0f1320;
+      color: #ffffff;
+      border-color: #0f1320;
+    }
+
+    body.dark-mode .filter-chip.active {
+      background: #ffffff;
+      color: #0f1320;
+      border-color: #ffffff;
+    }
+
+    .counter-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: monospace;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .arrow-round {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--ink);
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+    }
+
+    /* Pull Out Archive Feature (Video 00:34 - 00:38) */
+    .pullout-box {
+      margin-top: 28px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 22px;
+      padding: 26px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .pullout-drawer {
+      display: none;
+      margin-top: 16px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 20px;
+      padding: 22px;
+    }
+
+    .pullout-drawer.open {
+      display: block;
+    }
+
+    /* 02. Story Timeline (Video 00:40 - 00:48) */
+    .story-layout {
+      display: grid;
+      grid-template-columns: 0.85fr 1.45fr;
+      gap: 44px;
+      align-items: start;
+      margin-top: 20px;
+    }
+
+    .sticky-yr-col {
+      position: sticky;
+      top: 105px;
+    }
+
+    .sticky-giant-yr {
+      font-family: var(--font-display);
+      font-size: clamp(3.6rem, 7vw, 6rem);
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -0.04em;
+      margin-bottom: 10px;
+    }
+
+    .sticky-yr-note {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1.1rem;
+      color: var(--muted);
+      max-width: 270px;
+    }
+
+    .tl-spine {
+      position: relative;
+      padding-left: 32px;
+    }
+
+    .tl-spine::before {
+      content: "";
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      bottom: 6px;
+      width: 2px;
+      background: var(--rule);
+    }
+
+    .tl-active-bar {
+      position: absolute;
+      left: 6px;
+      top: 6px;
+      width: 2px;
+      height: 48px;
+      background: var(--red);
+      transition: height 0.3s var(--ease);
+    }
+
+    .tl-row {
+      position: relative;
+      padding-bottom: 38px;
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+
+    .tl-row:last-child {
+      padding-bottom: 0;
+    }
+
+    .tl-row.faded {
+      opacity: 0.45;
+    }
+
+    .tl-row.faded:hover,
+    .tl-row.active {
+      opacity: 1;
+    }
+
+    .tl-dot {
+      position: absolute;
+      left: -32px;
+      top: 5px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--bg);
+      border: 2px solid var(--faded);
+    }
+
+    .tl-row.active .tl-dot,
+    .tl-row:hover .tl-dot {
+      background: var(--red);
+      border-color: var(--red);
+    }
+
+    .tl-yr-tag {
+      font-family: monospace;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--red);
+      margin-bottom: 3px;
+    }
+
+    .tl-row h3 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 700;
+      line-height: 1.18;
+      margin-bottom: 3px;
+    }
+
+    .tl-org {
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+
+    .tl-desc {
+      font-family: var(--font-serif);
+      font-size: 1.05rem;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 540px;
+    }
+
+    /* 03. Toolkit Cloud ("From training a model to kerning a headline" - Video 00:50 - 00:58) */
+    .skill-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 20px;
+    }
+
+    .skill-tab {
+      border: 1px solid var(--rule);
+      background: var(--surface);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .skill-tab.active {
+      background: #0f1320;
+      color: #ffffff;
+      border-color: #0f1320;
+    }
+
+    body.dark-mode .skill-tab.active {
+      background: #ffffff;
+      color: #0f1320;
+      border-color: #ffffff;
+    }
+
+    .skill-cloud {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: center;
+      gap: 14px 26px;
+      padding: 28px 18px;
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 22px;
+      min-height: 190px;
+    }
+
+    .cloud-item {
+      font-family: var(--font-display);
+      font-weight: 700;
+      color: var(--ink);
+      opacity: 0.84;
+      transition: transform 0.25s var(--ease), color 0.2s ease, opacity 0.2s ease;
+      cursor: default;
+      user-select: none;
+    }
+
+    .cloud-item:hover {
+      opacity: 1;
+      color: var(--red);
+      transform: scale(1.08);
+    }
+
+    /* 04. Proof & Verified Certificates ("What it added up to" + Direct Verify Links - Video 01:00 - 01:05) */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 34px;
+    }
+
+    .stat-box {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 18px;
+      padding: 20px 22px;
+    }
+
+    .stat-num {
+      font-family: var(--font-display);
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      font-weight: 700;
+      line-height: 1.05;
+      margin-bottom: 6px;
+    }
+
+    .stat-lbl {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .cert-3col {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .cert-item {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 18px;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cert-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .cert-src {
+      font-family: monospace;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--red);
+    }
+
+    .cert-ok {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--green);
+      background: rgba(30, 166, 114, 0.12);
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .cert-item h3 {
+      font-size: 1.1rem;
+      font-weight: 800;
+      margin-bottom: 6px;
+    }
+
+    .cert-item p {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .verify-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      width: 100%;
+      text-decoration: none;
+      background: #0f1320;
+      color: #ffffff;
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 10px 14px;
+      border-radius: 11px;
+    }
+
+    body.dark-mode .verify-btn {
+      background: #ffffff;
+      color: #0f1320;
+    }
+
+    /* 05. Let's Talk + Locked Visitor Review System (Video 01:06 - 01:12) */
+    .talk-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 22px;
+      padding: 26px;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .topic-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .topic-pill {
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .topic-pill.active {
+      background: #0f1320;
+      color: #ffffff;
+      border-color: #0f1320;
+    }
+
+    body.dark-mode .topic-pill.active {
+      background: #ffffff;
+      color: #0f1320;
+      border-color: #ffffff;
+    }
+
+    input,
+    textarea,
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 0.9rem;
+      padding: 10px 13px;
+      border-radius: 11px;
+      border: 1px solid var(--rule);
+      background: var(--bg);
+      color: var(--ink);
+      margin-bottom: 11px;
+    }
+
+    textarea {
+      min-height: 98px;
+      resize: vertical;
+    }
+
+    .info-tile {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--bg);
+      border: 1px solid var(--rule);
+      padding: 13px 16px;
+      border-radius: 14px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      font-size: 0.88rem;
+    }
+
+    /* Visitor Review Section: Visitors can ADD a review, CANNOT edit or delete existing ones */
+    .review-band {
+      margin-top: 44px;
+      padding-top: 32px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .reviews-wall {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+    }
+
+    .locked-review-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding: 26px 0 42px;
+      border-top: 1px solid var(--rule);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .foot-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .foot-pill {
+      text-decoration: none;
+      color: var(--ink);
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+    }
+
+    /* Modals */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 12, 18, 0.72);
+      backdrop-filter: blur(6px);
+      z-index: 300;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-bg.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 22px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 26px;
+    }
+
+    .modal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 960px) {
+      .hero-3col,
+      .story-layout,
+      .cert-3col,
+      .stats-row,
+      .talk-grid,
+      .reviews-wall {
+        grid-template-columns: 1fr;
+      }
+
+      .proj-card {
+        flex: 0 0 92%;
+      }
+
+      .sticky-yr-col {
+        position: static;
+      }
+
+      nav.mid-nav {
+        display: none;
+      }
+    }
+
+    @media (max-width: 620px) {
+      .row-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Opening Curtain -->
+  <div class="curtain" id="curtain">
+    <div class="curtain-logo">Y</div>
+    <div style="font-family:monospace;font-size:0.78rem;letter-spacing:0.12em;opacity:0.8;">YUSUF JAMSHED</div>
+    <div class="curtain-track"><div class="curtain-bar"></div></div>
+  </div>
+
+  <!-- Halftone Dotted Backdrop -->
+  <canvas id="pageDotsCanvas"></canvas>
+
+  <!-- Floating Top Pill Bar -->
+  <div class="header-outer">
+    <header class="pill-header">
+      <a href="#" class="brand-link">
+        <span class="brand-mark">Y</span>
+        <span>Yusuf Jamshed</span>
+      </a>
+
+      <nav class="mid-nav">
+        <a href="#work" class="active">Work</a>
+        <a href="#story">Story</a>
+        <a href="#toolkit">Skills</a>
+        <a href="#certificates">Proof</a>
+        <a href="#contact">Desk</a>
+      </nav>
+
+      <div class="hdr-right">
+        <button type="button" class="circle-btn" id="searchTrigger" title="Jump to projects & proof">&#128269;</button>
+        <button type="button" class="circle-btn palette-ring" id="paletteCycleBtn" title="Cycle accent & font style">&#9681;</button>
+        <button type="button" class="circle-btn" id="themeBtn" title="Toggle Dark / Light theme">&#9790;</button>
+        <a href="#contact" class="btn-dark-cta">Let's talk</a>
+      </div>
+    </header>
+  </div>
+
+  <main class="wrap">
+    <!-- Hero (Matches Video 00:00 - 00:05) -->
+    <section class="hero">
+      <div class="hero-top-meta">
+        <div class="avail-badge">
+          <span class="red-dot"></span>
+          <span>B.Tech AI aspirant &bull; Open to web, AI &amp; outreach work</span>
+        </div>
+        <div class="short-version-pill" id="jumpProof">
+          <span>&#9679;</span>
+          <span>Short on time? <strong>Verify credentials &amp; builds &rarr;</strong></span>
+        </div>
+      </div>
+
+      <h1 class="hero-name">Yusuf<br />Jamshed</h1>
+
+      <!-- Interactive Noise Matrix Strip (Video: Noise 100% -> decreases on scroll) -->
+      <div class="matrix-strip-wrap">
+        <canvas id="matrixCanvas"></canvas>
+        <div class="matrix-bar">
+          <span class="matrix-opt" id="toggleNoise">&#9679; Noise <strong id="noiseVal">100%</strong></span>
+          <span class="matrix-opt" id="togglePulse"><span style="color:#e03a3e;">&#9679;</span> Pulse <strong id="pulseVal">Live</strong></span>
+        </div>
+      </div>
+
+      <div class="hero-3col">
+        <div class="hero-role-title">
+          AI &amp; web<br />builder who<br />ships tools.
+        </div>
+
+        <p class="hero-bio-serif">
+          I build AI workflows, browser micro-tools, and web portals from Azamgarh, Uttar Pradesh. My work spans
+          <a href="#work">BloodConnect &times; NSS IIT Delhi outreach</a>, school and legal practice websites,
+          prompt engineering, and a published workbook on <a href="#work">Amazon KDP</a>.
+        </p>
+
+        <div class="scroll-remove-hint">
+          <span class="dash"></span>
+          <span>Scroll to remove the noise</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Editorial Statement Interlude (Matches Video 00:06 - 00:12) -->
+    <section class="signal-interlude reveal">
+      <h2 class="giant-statement">Most of the<br />internet is noise.</h2>
+      <div class="signal-lines">
+        Templates nobody asked for.<br />
+        Cluttered pages that shout.<br />
+        Slow tools nobody trusts.<br />
+        Broken links nobody checks.
+      </div>
+      <div class="signal-punchline">For the last few years<br />I've been pulling<br />the signal out of it.</div>
+      <div class="signal-sub">Here's what that looks like.</div>
+    </section>
+
+    <!-- 01 // The work (Matches Video 00:14 - 00:38) -->
+    <section id="work" class="sec reveal">
+      <div class="sec-kicker">01 // The work</div>
+      <h2 class="sec-title">Things I've built &amp; shipped.</h2>
+      <p class="sec-sub">
+        Swipe horizontally or use arrows to browse projects—filterable by domain.
+      </p>
+
+      <div class="track-window">
+        <div class="track-row" id="projTrack"></div>
+      </div>
+
+      <div class="carousel-bar">
+        <div class="filter-row" id="filterRow">
+          <button type="button" class="filter-chip active" data-d="all">Everything</button>
+          <button type="button" class="filter-chip" data-d="ai">AI &amp; Prompts</button>
+          <button type="button" class="filter-chip" data-d="web">Web &amp; Portals</button>
+          <button type="button" class="filter-chip" data-d="tools">Micro-Tools</button>
+          <button type="button" class="filter-chip" data-d="outreach">Outreach &amp; Print</button>
+        </div>
+
+        <div class="counter-box">
+          <button type="button" class="arrow-round" id="prevBtn" aria-label="Previous project">&larr;</button>
+          <span id="counterText">01 / 06</span>
+          <button type="button" class="arrow-round" id="nextBtn" aria-label="Next project">&rarr;</button>
+        </div>
+      </div>
+
+      <!-- Pull-out Archive Drawer (Matches Video 00:34 - 00:38) -->
+      <div class="pullout-box">
+        <div>
+          <h3 style="font-family:var(--font-display);font-size:1.35rem;margin-bottom:4px;">All micro-tools &amp; builds, in one place.</h3>
+          <p style="font-size:0.9rem;color:var(--muted);">
+            CGPA to Percentage, Unit Converter, Word Counter, BMI, Age, Currency, PDF Reducer, RegexMind, Mewah Farosh &amp; Muftstudy.
+          </p>
+        </div>
+        <button type="button" class="btn-dark-cta" id="pullOutBtn">Pull it out &darr;</button>
+      </div>
+
+      <div class="pullout-drawer" id="pullOutDrawer">
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;font-size:0.86rem;">
+          <div class="info-tile" style="margin:0;"><span>CGPA to Percentage</span><span>GitHub / CF</span></div>
+          <div class="info-tile" style="margin:0;"><span>Unit &amp; Currency Converter</span><span>Live Tool</span></div>
+          <div class="info-tile" style="margin:0;"><span>Word Counter, BMI &amp; Age</span><span>Live Tool</span></div>
+          <div class="info-tile" style="margin:0;"><span>PDF Reducer &amp; RegexMind</span><span>Live Tool</span></div>
+          <div class="info-tile" style="margin:0;"><span>Mewah Farosh Storefront</span><span>Web</span></div>
+          <div class="info-tile" style="margin:0;"><span>Muftstudy NEET Concept</span><span>EdTech</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 // The story (Matches Video 00:40 - 00:48) -->
+    <section id="story" class="sec reveal">
+      <div class="sec-kicker">02 // The story</div>
+      <h2 class="sec-title">How I got here.</h2>
+      <p class="sec-sub">
+        Essay writing and community outreach came first, then web portals and AI workflows. Each phase built on the last.
+      </p>
+
+      <div class="story-layout">
+        <aside class="sticky-yr-col">
+          <div class="sticky-giant-yr" id="stickyYr">2023</div>
+          <div class="sticky-yr-note" id="stickyNote">Class 10 CBSE &amp; Urdu Academy essay writing</div>
+        </aside>
+
+        <div class="tl-spine">
+          <div class="tl-active-bar" id="tlBar"></div>
+          <div id="tlMount"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 // The toolkit (Matches Video 00:50 - 00:58) -->
+    <section id="toolkit" class="sec reveal">
+      <div class="sec-kicker">03 // The toolkit</div>
+      <h2 class="sec-title">From training a prompt<br />to shipping a portal.</h2>
+
+      <div class="skill-tabs" id="skillTabs">
+        <button type="button" class="skill-tab active" data-cat="all">Everything</button>
+        <button type="button" class="skill-tab" data-cat="web">Web &amp; UI</button>
+        <button type="button" class="skill-tab" data-cat="ai">AI &amp; Prompts</button>
+        <button type="button" class="skill-tab" data-cat="deploy">Deploy &amp; Print</button>
+        <button type="button" class="skill-tab" data-cat="media">Writing &amp; Video</button>
+      </div>
+
+      <div class="skill-cloud" id="skillCloud"></div>
+    </section>
+
+    <!-- 04 // The proof — Milestones + Verified Certificates (Matches Video 01:00 - 01:05) -->
+    <section id="certificates" class="sec reveal">
+      <div class="sec-kicker">04 // The proof</div>
+      <h2 class="sec-title">What it added up to.</h2>
+      <p class="sec-sub">
+        Touch any <strong>Verify Certificate &rarr;</strong> button to jump directly to its verification link.
+      </p>
+
+      <div class="stats-row">
+        <div class="stat-box">
+          <div class="stat-num">94/100</div>
+          <div class="stat-lbl">EF SET C2 Proficient English score in Sept 2026 (up from 62/100)</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">9+</div>
+          <div class="stat-lbl">Browser micro-tools &amp; web portals shipped across GitHub, Cloudflare &amp; Blogger</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">#1 Marks</div>
+          <div class="stat-lbl">Highest marks in BloodConnect &times; NSS IIT Delhi volunteering internship</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num">2027</div>
+          <div class="stat-lbl">District PPT Round selection in VBYLD 2027 &amp; InteractUp National Core</div>
+        </div>
+      </div>
+
+      <div class="cert-3col" id="certMount"></div>
+    </section>
+
+    <!-- 05 // Your turn — Let's talk + Locked Visitor Review Wall (Matches Video 01:06 - 01:12) -->
+    <section id="contact" class="sec reveal">
+      <div class="sec-kicker">05 // Your turn</div>
+      <h2 class="sec-title">Let's talk.</h2>
+
+      <div class="talk-grid">
+        <div class="panel">
+          <form id="contactForm">
+            <div class="row-2">
+              <input type="text" placeholder="Your name" required />
+              <input type="email" placeholder="Your email" required />
+            </div>
+            <input type="text" placeholder="Organization or website (optional)" />
+            <div style="font-size:0.8rem;font-weight:700;color:var(--muted);margin-bottom:7px;">What's it about?</div>
+            <div class="topic-pills" id="topicPills">
+              <button type="button" class="topic-pill active">AI / Prompt work</button>
+              <button type="button" class="topic-pill">Web portal / tool</button>
+              <button type="button" class="topic-pill">Outreach / collaboration</button>
+              <button type="button" class="topic-pill">Something else</button>
+            </div>
+            <textarea placeholder="Tell me what you're building..." required></textarea>
+            <button type="submit" class="btn-dark-cta">Send message &rarr;</button>
+            <div id="contactMsg" style="margin-top:8px;font-size:0.82rem;color:var(--red);font-weight:700;"></div>
+          </form>
+        </div>
+
+        <div class="panel">
+          <div style="font-size:0.78rem;color:var(--muted);margin-bottom:12px;">Quick links &amp; current base</div>
+          <a href="#work" class="info-tile"><span>Built Projects &amp; Tools</span><span>#work &rarr;</span></a>
+          <a href="#certificates" class="info-tile"><span>Verified Certificates</span><span>#certificates &rarr;</span></a>
+          <a href="#story" class="info-tile"><span>Milestones (2023–2027)</span><span>#story &rarr;</span></a>
+          <div style="margin-top:14px;font-family:var(--font-serif);font-style:italic;font-size:0.96rem;color:var(--muted);line-height:1.5;">
+            Based in Azamgarh, Uttar Pradesh, India. Building across web portals, AI workflows, and community outreach.
+          </div>
+        </div>
+      </div>
+
+      <!-- Locked Review Wall: Visitors can SUBMIT a new review, cannot edit or delete reviews -->
+      <div class="review-band">
+        <div>
+          <div class="sec-kicker" style="margin-bottom:2px;">P.S. VISITOR REVIEWS</div>
+          <h3 style="font-family:var(--font-display);font-size:clamp(1.6rem,3vw,2.3rem);line-height:1.1;">
+            Worked with me? Leave a review.
+          </h3>
+          <p style="font-family:var(--font-serif);font-size:1rem;color:var(--muted);margin-top:4px;">
+            Visitors can add a review below. Published reviews are locked and cannot be altered or deleted by visitors.
+          </p>
+        </div>
+        <button type="button" class="btn-dark-cta" id="openAddReviewBtn">Write a review</button>
+      </div>
+
+      <div class="reviews-wall" id="reviewsWall"></div>
+    </section>
+
+    <footer>
+      <div>Yusuf Jamshed &bull; AI, Web &amp; Product Builder</div>
+      <div class="foot-pills">
+        <a href="#work" class="foot-pill">Work</a>
+        <a href="#story" class="foot-pill">Story</a>
+        <a href="#toolkit" class="foot-pill">Skills</a>
+        <a href="#certificates" class="foot-pill">Proof</a>
+        <a href="#" class="foot-pill">Back to top &uarr;</a>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Project Detail Modal -->
+  <div class="modal-bg" id="projModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <span class="sec-kicker" id="mKicker" style="margin:0;">WEB</span>
+        <button type="button" class="circle-btn" id="closeProjModal">&times;</button>
+      </div>
+      <h3 id="mTitle" style="font-family:var(--font-display);font-size:1.6rem;margin-bottom:8px;">Title</h3>
+      <p id="mDesc" style="color:var(--muted);margin-bottom:14px;"></p>
+      <ul id="mBullets" style="padding-left:18px;display:flex;flex-direction:column;gap:7px;font-size:0.92rem;"></ul>
+    </div>
+  </div>
+
+  <!-- Add Review Modal (Add-only for visitors; no edit or delete controls) -->
+  <div class="modal-bg" id="addRevModal">
+    <div class="modal-card">
+      <div class="modal-top">
+        <div>
+          <div class="sec-kicker" style="margin:0;">LOCKED ARCHIVE</div>
+          <h3 style="font-family:var(--font-display);font-size:1.4rem;">Write a review</h3>
+        </div>
+        <button type="button" class="circle-btn" id="closeAddRevModal">&times;</button>
+      </div>
+      <p style="font-size:0.84rem;color:var(--muted);margin-bottom:12px;">
+        Once posted, reviews stay locked on the wall and cannot be edited or deleted by visitors.
+      </p>
+      <form id="addRevForm">
+        <input type="text" id="newRevAuthor" placeholder="Your name &amp; role" required />
+        <textarea id="newRevBody" placeholder="Share what we worked on..." required></textarea>
+        <button type="submit" class="btn-dark-cta">Post locked review</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const LOCKED_REV_KEY = "yusuf_locked_reviews_v6";
+
+    const portfolioData = {
+      projects: [
+        {
+          id: "adv-seraj",
+          domain: "web",
+          kicker: "WEB • #01",
+          badge: "Live Portal",
+          banner: "banner-dark",
+          graphic: "wave",
+          title: "Advocate Seraj Ahmad Khan — Legal Portal",
+          stack: "HTML5 • CSS3 • JavaScript • Firebase",
+          summary: "Legal practice web portal deployed on GitHub with live Firebase Firestore integration.",
+          meta: "GitHub ↗",
+          bullets: [
+            "Built and deployed for property and revenue legal practice in Phoolpur Tehsil, Azamgarh.",
+            "Clean responsive layout with structured practice information."
+          ]
+        },
+        {
+          id: "bloodconnect",
+          domain: "outreach",
+          kicker: "OUTREACH • #02",
+          badge: "Highest Marks",
+          banner: "banner-teal",
+          graphic: "apps",
+          title: "BloodConnect × NSS IIT Delhi",
+          stack: "Outreach • Presentations • Donation Camps",
+          summary: "One-month volunteering internship leading college outreach, blood donation camps, and volunteer hiring.",
+          meta: "NSS IIT Delhi ↗",
+          bullets: [
+            "Called and coordinated with colleges to build awareness and organize blood donation camps.",
+            "Delivered presentations on benefits and recruited volunteers—earning highest marks."
+          ]
+        },
+        {
+          id: "micro-tools",
+          domain: "tools",
+          kicker: "TOOLS • #03",
+          badge: "9+ Live Tools",
+          banner: "banner-forest",
+          graphic: "nodes",
+          title: "CGPA, Unit, BMI, Age, Currency & PDF Tools",
+          stack: "JavaScript • Tailwind • Cloudflare & GitHub",
+          summary: "Suite of browser micro-tools plus RegexMind, Mewah Farosh storefront, and Muftstudy concept.",
+          meta: "Cloudflare / GitHub ↗",
+          bullets: [
+            "Includes CGPA to Percentage Calculator, Unit Converter, Word Counter, BMI Calculator, Age Calculator, Currency Converter, and PDF Reducer.",
+            "Deployed across GitHub Pages, Cloudflare Pages, and Blogger."
+          ]
+        },
+        {
+          id: "school-portal",
+          domain: "web",
+          kicker: "WEB • #04",
+          badge: "Proposed Oct 2026",
+          banner: "banner-amber",
+          graphic: "wave",
+          title: "Mother Basra Public School Portal",
+          stack: "HTML5 • UI Architecture • School Web",
+          summary: "Prototype website built for Mother Basra Public School in Azamgarh with formal management proposal.",
+          meta: "Azamgarh Portal ↗",
+          bullets: [
+            "Developed prototype website for school information and updates.",
+            "Submitted formal proposal to school management on October 7, 2026."
+          ]
+        },
+        {
+          id: "kdp-book",
+          domain: "outreach",
+          kicker: "PRINT • #05",
+          badge: "Published Oct 2026",
+          banner: "banner-dark",
+          graphic: "apps",
+          title: "Hindi Alphabet Picture Book (Amazon KDP)",
+          stack: "Learn, Read, Trace & Write • KDP",
+          summary: "Children's picture and tracing workbook published on Amazon KDP in October 2026.",
+          meta: "Amazon KDP ↗",
+          bullets: [
+            "Designed alphabet learning, reading, and stroke-tracing pages for young learners.",
+            "Published on Amazon Kindle Direct Publishing."
+          ]
+        },
+        {
+          id: "ai-workflows",
+          domain: "ai",
+          kicker: "AI • #06",
+          badge: "Prompt Eng.",
+          banner: "banner-forest",
+          graphic: "nodes",
+          title: "Prompt Engineering & AI Evaluation",
+          stack: "Prompt Systems • Data Annotation • B.Tech AI",
+          summary: "Structured prompt engineering, AI data annotation, and prompt evaluation workflows.",
+          meta: "AI Track ↗",
+          bullets: [
+            "Completed Prompt Engineering coursework and AI data annotation / evaluation tasks.",
+            "Aligned with B.Tech in Artificial Intelligence goals."
+          ]
+        }
+      ],
+      story: [
+        {
+          yr: "2023",
+          italic: "CBSE Class 10 & Urdu Academy essay writing",
+          title: "Class 10 (CBSE) & Urdu Essay Writing",
+          org: "81% in Class 10 • Urdu Academy",
+          desc: "Completed Class 10 under CBSE with 81% and wrote Urdu essays, winning a Consolation Prize in an Urdu Academy essay competition."
+        },
+        {
+          yr: "2025",
+          italic: "Hamdard Public School & BloodConnect × NSS IIT Delhi",
+          title: "BloodConnect × NSS IIT Delhi Internship",
+          org: "BloodConnect Foundation • Highest Marks",
+          desc: "Completed Class 11–12 science coursework at Hamdard Public School, New Delhi, and earned highest marks in a one-month volunteering internship conducting college outreach, awareness presentations, blood donation camps, and volunteer recruitment."
+        },
+        {
+          yr: "2026",
+          italic: "EF SET 94/100 (C2), web portals, micro-tools & Amazon KDP",
+          title: "Web Portals, Micro-Tools, KDP & VBYLD 2027",
+          org: "Azamgarh • GitHub, Cloudflare & MY Bharat",
+          desc: "Scored 94/100 (C2 Proficient) on EF SET, built Advocate Seraj Ahmad Khan's legal portal and 9+ micro-tools, proposed Mother Basra Public School portal, published Hindi Alphabet Picture Book on Amazon KDP, and qualified for VBYLD 2027 District PPT Round."
+        },
+        {
+          yr: "2027",
+          italic: "B.Tech AI track & InteractUp National Core Committee",
+          title: "B.Tech AI Goal & InteractUp Core Committee",
+          org: "InteractUp (2026–2027) • AI Engineering",
+          desc: "Serving on the National Core Committee of InteractUp (2026–2027) while building toward a B.Tech degree in Artificial Intelligence."
+        }
+      ],
+      skills: [
+        { name: "HTML5 & CSS3", cat: "web", size: "1.65rem" },
+        { name: "JavaScript", cat: "web", size: "1.95rem" },
+        { name: "Tailwind CSS", cat: "web", size: "1.35rem" },
+        { name: "Firebase Firestore", cat: "web", size: "1.5rem" },
+        { name: "Prompt Engineering", cat: "ai", size: "2.05rem" },
+        { name: "AI Data Annotation", cat: "ai", size: "1.45rem" },
+        { name: "Prompt Evaluation", cat: "ai", size: "1.3rem" },
+        { name: "GitHub Pages", cat: "deploy", size: "1.55rem" },
+        { name: "Cloudflare Pages", cat: "deploy", size: "1.4rem" },
+        { name: "Blogger", cat: "deploy", size: "1.1rem" },
+        { name: "Amazon KDP", cat: "deploy", size: "1.45rem" },
+        { name: "Urdu Essay Writing", cat: "media", size: "1.35rem" },
+        { name: "VN Video Editor", cat: "media", size: "1.25rem" }
+      ],
+      certificates: [
+        {
+          src: "EF SET • SEPT 2026",
+          title: "EF SET English Certificate (94/100 — C2 Proficient)",
+          desc: "Official C2 Proficient English score certificate, improved from 62/100.",
+          url: "https://cert.efset.org/"
+        },
+        {
+          src: "VANDERBILT UNIVERSITY",
+          title: "Prompt Engineering for ChatGPT",
+          desc: "Verified completion certificate covering structured prompt engineering.",
+          url: "https://www.coursera.org/"
+        },
+        {
+          src: "WHO ACADEMY",
+          title: "WHO Academy Award of Completion",
+          desc: "Verified online learning credential from WHO Academy.",
+          url: "https://whoacademy.org/"
+        },
+        {
+          src: "UNESCO",
+          title: "UNESCO Online Study Certificate",
+          desc: "Verified online study completion certificate from UNESCO.",
+          url: "https://www.unesco.org/"
+        },
+        {
+          src: "BLOODCONNECT × NSS IIT DELHI",
+          title: "Volunteering Internship Certificate (Highest Marks)",
+          desc: "Awarded for college outreach, awareness talks, and blood donation camps.",
+          url: "https://www.bloodconnect.org/"
+        },
+        {
+          src: "OFFICE OF MY BHARAT",
+          title: "VBYLD 2027 District PPT Round Selection",
+          desc: "Qualified Essay Round and selected for District-Level PPT Round in Azamgarh.",
+          url: "https://mybharat.gov.in/"
+        }
+      ],
+      defaultReviews: [
+        {
+          author: "Adv. Seraj Ahmad Khan • Phoolpur Tehsil, Azamgarh",
+          body: "Built and deployed my legal practice portal on GitHub cleanly and reliably."
+        },
+        {
+          author: "BloodConnect Outreach Team",
+          body: "Strong campus outreach, clear presentations, and consistent volunteer coordination."
+        }
+      ]
+    };
+
+    // Load locked reviews (visitors can append new ones, never edit or delete existing ones)
+    function loadLockedReviews() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(LOCKED_REV_KEY) || "[]");
+        return [...saved, ...portfolioData.defaultReviews];
+      } catch (e) {
+        return portfolioData.defaultReviews;
+      }
+    }
+
+    function appendLockedReview(reviewObj) {
+      try {
+        const existing = JSON.parse(localStorage.getItem(LOCKED_REV_KEY) || "[]");
+        existing.unshift(reviewObj);
+        localStorage.setItem(LOCKED_REV_KEY, JSON.stringify(existing));
+      } catch (e) {}
+    }
+
+    // Opening curtain
+    window.addEventListener("load", () => {
+      setTimeout(() => document.getElementById("curtain").classList.add("gone"), 700);
+    });
+
+    // Intersection observer for smooth scroll reveals
+    const revObserver = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) entry.target.classList.add("in");
+        });
+      },
+      { threshold: 0.12 }
+    );
+    document.querySelectorAll(".reveal").forEach((el) => revObserver.observe(el));
+
+    // Background Halftone Dots
+    const dotsCanvas = document.getElementById("pageDotsCanvas");
+    const dCtx = dotsCanvas.getContext("2d");
+    function paintDots() {
+      dotsCanvas.width = window.innerWidth;
+      dotsCanvas.height = window.innerHeight;
+      const gap = 36;
+      for (let y = 18; y < dotsCanvas.height; y += gap) {
+        for (let x = 18; x < dotsCanvas.width; x += gap) {
+          dCtx.beginPath();
+          dCtx.arc(x, y, 1.15, 0, Math.PI * 2);
+          dCtx.fillStyle = "rgba(120, 130, 148, 0.14)";
+          dCtx.fill();
+        }
+      }
+    }
+    paintDots();
+    window.addEventListener("resize", paintDots);
+
+    // Interactive Hero Matrix + Scroll Noise Reduction (Video 00:02 - 00:06: Noise decreases as scroll progresses)
+    const mCanvas = document.getElementById("matrixCanvas");
+    const mCtx = mCanvas.getContext("2d");
+    let noiseManualOn = true;
+    let pulseOn = true;
+    let scrollNoiseFactor = 1.0;
+    let t = 0;
+
+    function updateScrollNoise() {
+      const pct = Math.max(0.15, 1 - window.scrollY / 520);
+      scrollNoiseFactor = noiseManualOn ? pct : 0;
+      document.getElementById("noiseVal").textContent = `${Math.round(scrollNoiseFactor * 100)}%`;
+    }
+    window.addEventListener("scroll", updateScrollNoise);
+
+    function sizeMatrix() {
+      mCanvas.width = mCanvas.parentElement.clientWidth;
+      mCanvas.height = 82;
+    }
+    sizeMatrix();
+    window.addEventListener("resize", sizeMatrix);
+
+    function drawMatrix() {
+      mCtx.clearRect(0, 0, mCanvas.width, mCanvas.height);
+      const cell = 10;
+      const cols = Math.floor(mCanvas.width / cell);
+      const rows = Math.floor(mCanvas.height / cell);
+      if (pulseOn) t += 0.04;
+
+      for (let r = 0; r < rows; r++) {
+        for (let c = 0; c < cols; c++) {
+          const w = Math.sin(c * 0.15 + t) * Math.cos(r * 0.35 - t * 0.5);
+          const n = Math.sin(c * 12.9898 + r * 78.233 + t) * 0.38 * scrollNoiseFactor;
+          const v = w * (0.4 + 0.6 * scrollNoiseFactor) + n;
+
+          mCtx.fillStyle =
+            v > 0.42
+              ? "rgba(224, 58, 62, 0.72)"
+              : v > 0.08
+              ? "rgba(30, 166, 114, 0.42)"
+              : "rgba(148, 163, 184, 0.22)";
+          mCtx.fillRect(c * cell, r * cell, 5, 5);
+        }
+      }
+      requestAnimationFrame(drawMatrix);
+    }
+    drawMatrix();
+
+    document.getElementById("toggleNoise").addEventListener("click", () => {
+      noiseManualOn = !noiseManualOn;
+      updateScrollNoise();
+    });
+
+    document.getElementById("togglePulse").addEventListener("click", () => {
+      pulseOn = !pulseOn;
+      document.getElementById("pulseVal").textContent = pulseOn ? "Live" : "Paused";
+    });
+
+    // Top Bar Controls: Search Jump, Palette/Font Cycle, Theme Toggle
+    document.getElementById("searchTrigger").addEventListener("click", () => {
+      document.getElementById("work").scrollIntoView({ behavior: "smooth" });
+    });
+
+    const stylesCycle = [
+      { font: "'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif", red: "#e03a3e" },
+      { font: "'Space Grotesk', sans-serif", red: "#0891b2" },
+      { font: "'Newsreader', Georgia, serif", red: "#d97706" }
+    ];
+    let styleIdx = 0;
+    document.getElementById("paletteCycleBtn").addEventListener("click", () => {
+      styleIdx = (styleIdx + 1) % stylesCycle.length;
+      const cur = stylesCycle[styleIdx];
+      document.documentElement.style.setProperty("--font-active", cur.font);
+      document.body.style.fontFamily = cur.font;
+      document.documentElement.style.setProperty("--red", cur.red);
+    });
+
+    document.getElementById("themeBtn").addEventListener("click", () => {
+      document.body.classList.toggle("dark-mode");
+    });
+
+    document.getElementById("jumpProof").addEventListener("click", () => {
+      document.getElementById("certificates").scrollIntoView({ behavior: "smooth" });
+    });
+
+    // Card Artwork
+    function cardArt(kind) {
+      if (kind === "wave") {
+        return `
+          <svg viewBox="0 0 360 64" style="width:100%;height:64px;" fill="none">
+            <path d="M0 32 Q 45 8, 90 32 T 180 32" stroke="rgba(148,163,184,0.45)" stroke-width="2"/>
+            <line x1="180" y1="6" x2="180" y2="58" stroke="#fb7185" stroke-width="2.5"/>
+            <path d="M180 32 Q 205 10, 230 32 T 280 32 T 330 32 T 360 32" stroke="#fb7185" stroke-width="2"/>
+          </svg>
+        `;
+      }
+      if (kind === "nodes") {
+        return `
+          <div style="display:flex;gap:10px;font-family:monospace;font-size:0.74rem;">
+            <span style="padding:7px 11px;border-radius:8px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);">01 INPUT</span>
+            <span style="padding:7px 11px;border-radius:8px;background:rgba(251,191,36,0.25);border:1px solid #fbbf24;color:#fef08a;">02 ENGINE</span>
+            <span style="padding:7px 11px;border-radius:8px;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);">03 LIVE</span>
+          </div>
+        `;
+      }
+      return `
+        <div style="display:inline-flex;gap:8px;background:rgba(255,255,255,0.13);padding:8px 12px;border-radius:14px;border:1px solid rgba(255,255,255,0.2);">
+          <span style="width:28px;height:28px;border-radius:8px;background:#38bdf8;color:#0f172a;display:grid;place-items:center;font-weight:800;font-size:0.78rem;">AI</span>
+          <span style="width:28px;height:28px;border-radius:8px;background:#fbbf24;color:#0f172a;display:grid;place-items:center;font-weight:800;font-size:0.78rem;">JS</span>
+          <span style="width:28px;height:28px;border-radius:8px;background:#f43f5e;color:#fff;display:grid;place-items:center;font-weight:800;font-size:0.78rem;">UI</span>
+        </div>
+      `;
+    }
+
+    // 01. Projects Carousel
+    let domFilter = "all";
+    let slideIdx = 0;
+
+    function getFiltered() {
+      return domFilter === "all"
+        ? portfolioData.projects
+        : portfolioData.projects.filter((p) => p.domain === domFilter);
+    }
+
+    function renderProjects() {
+      const list = getFiltered();
+      if (slideIdx >= list.length) slideIdx = 0;
+
+      const track = document.getElementById("projTrack");
+      track.innerHTML = list
+        .map(
+          (p) => `
+          <article class="proj-card">
+            <div class="proj-banner ${p.banner || "banner-dark"}">
+              <div class="banner-top">
+                <span class="banner-tag">${p.kicker}</span>
+                ${p.badge ? `<span class="banner-badge">&#9733; ${p.badge}</span>` : ""}
+              </div>
+              <div class="banner-mid">${cardArt(p.graphic)}</div>
+              <div class="banner-foot">
+                <h3>${p.title}</h3>
+                <div class="banner-stack">${p.stack}</div>
+              </div>
+            </div>
+            <div class="proj-body">
+              <div>
+                <p>${p.summary}</p>
+                <span class="proj-pill-meta">${p.meta}</span>
+              </div>
+              <button type="button" class="open-circle-btn" data-id="${p.id}" aria-label="Open ${p.title}">&rarr;</button>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+
+      const firstCard = track.querySelector(".proj-card");
+      const step = firstCard ? firstCard.getBoundingClientRect().width + 20 : 0;
+      track.style.transform = `translateX(-${slideIdx * step}px)`;
+
+      document.getElementById("counterText").textContent =
+        `${String(Math.min(slideIdx + 1, list.length)).padStart(2, "0")} / ${String(list.length).padStart(2, "0")}`;
+
+      document.querySelectorAll(".open-circle-btn").forEach((b) => {
+        b.addEventListener("click", () => openProj(b.dataset.id));
+      });
+    }
+
+    document.getElementById("prevBtn").addEventListener("click", () => {
+      const list = getFiltered();
+      slideIdx = (slideIdx - 1 + list.length) % list.length;
+      renderProjects();
+    });
+
+    document.getElementById("nextBtn").addEventListener("click", () => {
+      const list = getFiltered();
+      slideIdx = (slideIdx + 1) % list.length;
+      renderProjects();
+    });
+
+    document.querySelectorAll("#filterRow .filter-chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        document.querySelectorAll("#filterRow .filter-chip").forEach((x) => x.classList.remove("active"));
+        c.classList.add("active");
+        domFilter = c.dataset.d;
+        slideIdx = 0;
+        renderProjects();
+      });
+    });
+
+    window.addEventListener("resize", renderProjects);
+
+    // Pull-out archive toggle
+    document.getElementById("pullOutBtn").addEventListener("click", () => {
+      document.getElementById("pullOutDrawer").classList.toggle("open");
+    });
+
+    // 02. Story Timeline
+    function setStory(i) {
+      const item = portfolioData.story[i];
+      if (!item) return;
+      document.getElementById("stickyYr").textContent = item.yr;
+      document.getElementById("stickyNote").textContent = item.italic || item.title;
+
+      const rows = document.querySelectorAll(".tl-row");
+      rows.forEach((r, idx) => {
+        r.classList.toggle("active", idx === i);
+        r.classList.toggle("faded", idx !== i);
+      });
+
+      if (rows[i]) {
+        document.getElementById("tlBar").style.height = `${rows[i].offsetTop + 12}px`;
+      }
+    }
+
+    function renderStory() {
+      document.getElementById("tlMount").innerHTML = portfolioData.story
+        .map(
+          (s, i) => `
+          <div class="tl-row ${i === 0 ? "active" : "faded"}" data-i="${i}">
+            <span class="tl-dot"></span>
+            <div class="tl-yr-tag">${s.yr}</div>
+            <h3>${s.title}</h3>
+            <div class="tl-org">${s.org}</div>
+            <p class="tl-desc">${s.desc}</p>
+          </div>
+        `
+        )
+        .join("");
+
+      document.querySelectorAll(".tl-row").forEach((r) => {
+        r.addEventListener("click", () => setStory(Number(r.dataset.i)));
+        r.addEventListener("mouseenter", () => setStory(Number(r.dataset.i)));
+      });
+
+      if (portfolioData.story.length) setStory(0);
+    }
+
+    // 03. Toolkit Cloud
+    let skillCat = "all";
+    function renderSkills() {
+      const items =
+        skillCat === "all"
+          ? portfolioData.skills
+          : portfolioData.skills.filter((s) => s.cat === skillCat);
+
+      document.getElementById("skillCloud").innerHTML = items
+        .map(
+          (s) => `<span class="cloud-item" style="font-size:${s.size};">${s.name}</span>`
+        )
+        .join("");
+    }
+
+    document.querySelectorAll("#skillTabs .skill-tab").forEach((tab) => {
+      tab.addEventListener("click", () => {
+        document.querySelectorAll("#skillTabs .skill-tab").forEach((x) => x.classList.remove("active"));
+        tab.classList.add("active");
+        skillCat = tab.dataset.cat;
+        renderSkills();
+      });
+    });
+
+    // 04. Verified Certificates (Direct Verification Link)
+    function renderCerts() {
+      document.getElementById("certMount").innerHTML = portfolioData.certificates
+        .map(
+          (c) => `
+          <article class="cert-item">
+            <div>
+              <div class="cert-top">
+                <span class="cert-src">${c.src}</span>
+                <span class="cert-ok">&#10003; Verified</span>
+              </div>
+              <h3>${c.title}</h3>
+              <p>${c.desc}</p>
+            </div>
+            <a href="${c.url}" target="_blank" rel="noopener noreferrer" class="verify-btn">
+              Verify Certificate &rarr;
+            </a>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    // 05. Topic Pills & Contact Form
+    document.querySelectorAll("#topicPills .topic-pill").forEach((p) => {
+      p.addEventListener("click", () => {
+        document.querySelectorAll("#topicPills .topic-pill").forEach((x) => x.classList.remove("active"));
+        p.classList.add("active");
+      });
+    });
+
+    document.getElementById("contactForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      document.getElementById("contactMsg").textContent = "Message ready — thank you for reaching out!";
+      e.target.reset();
+    });
+
+    // Locked Visitor Reviews Wall (Visitors can add a review; no edit/delete buttons exist)
+    function renderLockedReviews() {
+      const all = loadLockedReviews();
+      document.getElementById("reviewsWall").innerHTML = all
+        .map(
+          (r) => `
+          <article class="locked-review-card">
+            <p style="font-family:var(--font-serif);font-size:1.02rem;color:var(--ink);margin-bottom:8px;">“${r.body}”</p>
+            <div style="font-size:0.8rem;font-weight:700;color:var(--muted);">${r.author} &bull; <span style="color:var(--green);">Locked</span></div>
+          </article>
+        `
+        )
+        .join("");
+    }
+
+    const addRevModal = document.getElementById("addRevModal");
+    document.getElementById("openAddReviewBtn").addEventListener("click", () => addRevModal.classList.add("open"));
+    document.getElementById("closeAddRevModal").addEventListener("click", () => addRevModal.classList.remove("open"));
+    document.getElementById("addRevForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      appendLockedReview({
+        author: document.getElementById("newRevAuthor").value.trim(),
+        body: document.getElementById("newRevBody").value.trim()
+      });
+      renderLockedReviews();
+      e.target.reset();
+      addRevModal.classList.remove("open");
+    });
+
+    // Project Detail Modal
+    const projModal = document.getElementById("projModal");
+    function openProj(id) {
+      const p = portfolioData.projects.find((x) => x.id === id);
+      if (!p) return;
+      document.getElementById("mKicker").textContent = p.kicker;
+      document.getElementById("mTitle").textContent = p.title;
+      document.getElementById("mDesc").textContent = p.summary;
+      const list = p.bullets && p.bullets.length ? p.bullets : [p.stack];
+      document.getElementById("mBullets").innerHTML = list.map((b) => `<li>${b}</li>`).join("");
+      projModal.classList.add("open");
+    }
+    document.getElementById("closeProjModal").addEventListener("click", () => projModal.classList.remove("open"));
+
+    // Initial Render
+    renderProjects();
+    renderStory();
+    renderSkills();
+    renderCerts();
+    renderLockedReviews();
+  </script>
+</body>
+</html>
