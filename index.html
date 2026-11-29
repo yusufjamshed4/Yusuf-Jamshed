@@ -1835,17 +1835,16 @@ function drawAINeuralWave() {
         t += 1;
         ctx.clearRect(0, 0, w, h);
         const mode = window.__motionMode;
-        if (mode === "dots") {
-          drawDotMatrix("rgba(5, 150, 105, 0.82)", "rgba(220, 38, 38, 0.80)");
-        } else if (mode === "gold-cyan") {
-          drawDotMatrix("rgba(217, 119, 6, 0.88)", "rgba(2, 132, 199, 0.82)");
-        } else if (mode === "emerald-gold") {
-          drawDotMatrix("rgba(16, 185, 129, 0.85)", "rgba(234, 179, 8, 0.88)");
-        } else if (mode === "orbital") {
-          drawOrbital();
-        } else if (mode === "ai-neural") {
+            if (mode === "ai-neural") {
       drawAINeuralWave();
-       }
+    } else if (mode === "gold-cyan") {
+      drawDotMatrix("rgba(217, 119, 6, 0.88)", "rgba(2, 132, 199, 0.85)");
+    } else if (mode === "ai-matrix") {
+      drawDotMatrix("rgba(56, 189, 248, 0.86)", "rgba(168, 85, 247, 0.84)");
+    } else if (mode === "orbital") {
+      drawOrbital();
+            }
+        
         requestAnimationFrame(loop);
       }
       loop();
